@@ -557,6 +557,12 @@ button {
   color: #b91c1c;
 }
 
+.storage-warning {
+  margin: 0 auto;
+  padding: 12px 20px;
+  text-align: center;
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -841,6 +847,22 @@ button {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.modal-title,
+.pantry-name,
+.form-error,
+.checklist-row span {
+  overflow-wrap: anywhere;
+}
+
+.modal-header > div:first-child {
+  min-width: 0;
+}
+
+.stepper-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .modal-title {

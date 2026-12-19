@@ -3,6 +3,7 @@ import { DEFAULT_PROFILE, type CookProfile } from '../data/recipes';
 
 interface ProfilePageProps {
   profile: CookProfile;
+  saveFailed: boolean;
   savedCount: number;
   sharedCount: number;
   diaryCount: number;
@@ -14,6 +15,7 @@ interface ProfilePageProps {
 /** Editable home cook profile with live activity summary. */
 export default function ProfilePage({
   profile,
+  saveFailed,
   savedCount,
   sharedCount,
   diaryCount,
@@ -116,7 +118,7 @@ export default function ProfilePage({
               </button>
             )}
             <button type="submit" className="primary-btn">
-              {savedNotice ? 'Saved' : 'Save profile'}
+              {savedNotice && !saveFailed ? 'Saved' : 'Save profile'}
             </button>
           </div>
         </form>

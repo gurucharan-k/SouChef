@@ -107,9 +107,7 @@ export function AddRecipeModal({
           </button>
         </div>
 
-        <form className="editor-form" onSubmit={handleSubmit}>
-          {error && <p role="alert" className="form-error">{error}</p>}
-
+        <form className="editor-form" onSubmit={handleSubmit} onChange={() => setError('')}>
           <div className="form-row-grid">
             <label className="form-field">
               <span>Dish title *</span>
@@ -203,6 +201,7 @@ export function AddRecipeModal({
             />
           </label>
 
+          {error && <p role="alert" className="form-error">{error}</p>}
           <div className="form-actions">
             <button type="submit" className="primary-btn">
               Add recipe

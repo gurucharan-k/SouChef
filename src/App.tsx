@@ -115,7 +115,7 @@ function App() {
 
       <main className="app-main">
         {storageError && (
-          <p role="alert" className="page-container form-error">
+          <p role="alert" className="page-container form-error storage-warning">
             Browser storage failed. Some changes may be lost when you reload.
           </p>
         )}
@@ -160,6 +160,7 @@ function App() {
         {activeTab === 'profile' && (
           <ProfilePage
             profile={profile}
+            saveFailed={profileError}
             savedCount={savedIds.length}
             sharedCount={sharedCount}
             diaryCount={diaryEntries.length}
