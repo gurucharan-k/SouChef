@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CookProfile } from '../data/recipes';
+import { DEFAULT_PROFILE, type CookProfile } from '../data/recipes';
 
 interface ProfilePageProps {
   profile: CookProfile;
@@ -25,6 +25,18 @@ export default function ProfilePage({
   const [bio, setBio] = useState(profile.bio);
   const [kitchenFocus, setKitchenFocus] = useState(profile.kitchenFocus);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  const handleReset = () => {
+    if (!window.confirm('Replace all local recipes, likes, bookmarks, pantry items, diary entries and profile data with the demo defaults?')) {
+      return;
+    }
+    onResetDemoData();
+    // The inputs hold an unsaved draft, separate from the saved profile in App.
+    setName(DEFAULT_PROFILE.name);
+    setBio(DEFAULT_PROFILE.bio);
+    setKitchenFocus(DEFAULT_PROFILE.kitchenFocus);
+    setSavedNotice(false);
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -54,7 +66,7 @@ export default function ProfilePage({
           </div>
           <div className="editorial-card stat-box">
             <span className="stat-value">{sharedCount}</span>
-            <span className="stat-label">Shared dishes</span>
+            <span className="stat-label">My recipes</span>
           </div>
           <div className="editorial-card stat-box">
             <span className="stat-value">{diaryCount}</span>
@@ -98,13 +110,11 @@ export default function ProfilePage({
           </label>
 
           <div className="form-actions-between">
-            <button
-              type="button"
-              className="subtle-link-btn"
-              onClick={onResetDemoData}
-            >
-              Reset sample data
-            </button>
+            {import.meta.env.DEV && (
+              <button type="button" className="subtle-link-btn" onClick={handleReset}>
+                Reset sample data
+              </button>
+            )}
             <button type="submit" className="primary-btn">
               {savedNotice ? 'Saved' : 'Save profile'}
             </button>

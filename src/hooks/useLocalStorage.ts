@@ -22,7 +22,8 @@ export function useLocalStorage<T extends object>(key: string, initialValue: T, 
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      setFailedValue(value);
+      // Report only the failed version, after React has finished this effect.
+      queueMicrotask(() => setFailedValue(value));
     }
   }, [key, value, initial.readFailed]);
 
