@@ -1,26 +1,30 @@
 import { useEffect, useState } from 'react';
 
-/** Persist state in localStorage with safe JSON serialization and fallback. */
-export function useLocalStorage<T>(key: string, initialValue: T) {
-  const [value, setValue] = useState<T>(() => {
+/** Read once on mount. A failed read must never overwrite the original data. */
+export function useLocalStorage<T extends object>(key: string, initialValue: T, migrate?: () => T) {
+  const [initial] = useState(() => {
     try {
       const stored = window.localStorage.getItem(key);
-      if (stored !== null) {
-        return JSON.parse(stored) as T;
+      const value: T = stored === null ? (migrate ? migrate() : initialValue) : JSON.parse(stored);
+      if (!value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(initialValue)) {
+        throw new Error('Invalid saved data');
       }
+      return { value, readFailed: false };
     } catch {
-      // Ignore storage read errors and use initialValue
+      return { value: initialValue, readFailed: true };
     }
-    return initialValue;
   });
+  const [value, setValue] = useState(initial.value);
+  const [failedValue, setFailedValue] = useState<T | null>(null);
 
   useEffect(() => {
+    if (initial.readFailed) return;
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Ignore storage write errors (e.g. private mode quota)
+      setFailedValue(value);
     }
-  }, [key, value]);
+  }, [key, value, initial.readFailed]);
 
-  return [value, setValue] as const;
+  return [value, setValue, initial.readFailed || failedValue === value] as const;
 }

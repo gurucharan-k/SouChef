@@ -33,9 +33,8 @@ export type PantryCategory = 'Produce' | 'Dry Goods' | 'Dairy & Fridge' | 'Spice
 export interface PantryItem {
   id: number;
   name: string;
-  quantity: string;
+  expiryDate?: string;
   category: PantryCategory;
-  inStock: boolean;
 }
 
 export interface CookProfile {
@@ -243,14 +242,7 @@ export const DEFAULT_DIARY_ENTRIES: DiaryEntry[] = [
   },
 ];
 
-export const DEFAULT_PANTRY_ITEMS: PantryItem[] = [
-  { id: 201, name: 'Cherry tomatoes', quantity: '500 g', category: 'Produce', inStock: true },
-  { id: 202, name: 'Fresh basil', quantity: '1 bunch', category: 'Produce', inStock: false },
-  { id: 203, name: 'Spaghetti', quantity: '1 kg', category: 'Dry Goods', inStock: true },
-  { id: 204, name: 'White miso paste', quantity: '300 g', category: 'Dairy & Fridge', inStock: true },
-  { id: 205, name: 'Buttermilk', quantity: '500 ml', category: 'Dairy & Fridge', inStock: false },
-  { id: 206, name: 'Extra-virgin olive oil', quantity: '750 ml', category: 'Spices & Oils', inStock: true },
-];
+export const DEFAULT_PANTRY_ITEMS: PantryItem[] = [];
 
 export const DEFAULT_PROFILE: CookProfile = {
   name: 'Home Cook',

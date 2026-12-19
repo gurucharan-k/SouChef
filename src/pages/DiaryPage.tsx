@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { localDate } from '../data/pantry';
 import type { DiaryEntry } from '../data/recipes';
 
 interface DiaryPageProps {
@@ -14,7 +15,7 @@ export default function DiaryPage({
   onDeleteEntry,
 }: DiaryPageProps) {
   const [dish, setDish] = useState('');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localDate());
   const [rating, setRating] = useState(5);
   const [notes, setNotes] = useState('');
 

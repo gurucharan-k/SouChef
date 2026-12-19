@@ -13,6 +13,7 @@ import {
   type PantryItem,
   type Recipe,
 } from './data/recipes';
+import { migratePantry } from './data/pantry';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import DiaryPage from './pages/DiaryPage';
 import Discover from './pages/Discover';
@@ -23,17 +24,18 @@ import './styles/base.css';
 
 function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('discover');
-  const [recipes, setRecipes] = useLocalStorage<Recipe[]>('souchef_recipes_v1', DEFAULT_RECIPES);
-  const [likedIds, setLikedIds] = useLocalStorage<number[]>('souchef_likes_v1', []);
-  const [diaryEntries, setDiaryEntries] = useLocalStorage<DiaryEntry[]>(
+  const [recipes, setRecipes, recipesError] = useLocalStorage<Recipe[]>('souchef_recipes_v1', DEFAULT_RECIPES);
+  const [likedIds, setLikedIds, likedIdsError] = useLocalStorage<number[]>('souchef_likes_v1', []);
+  const [diaryEntries, setDiaryEntries, diaryEntriesError] = useLocalStorage<DiaryEntry[]>(
     'souchef_diary_v1',
     DEFAULT_DIARY_ENTRIES,
   );
-  const [pantryItems, setPantryItems] = useLocalStorage<PantryItem[]>(
-    'souchef_pantry_v1',
+  const [pantryItems, setPantryItems, pantryItemsError] = useLocalStorage<PantryItem[]>(
+    'souchef_pantry_v2',
     DEFAULT_PANTRY_ITEMS,
+    () => migratePantry(JSON.parse(localStorage.getItem('souchef_pantry_v1') ?? '[]')),
   );
-  const [profile, setProfile] = useLocalStorage<CookProfile>(
+  const [profile, setProfile, profileError] = useLocalStorage<CookProfile>(
     'souchef_profile_v1',
     DEFAULT_PROFILE,
   );
@@ -66,15 +68,11 @@ function App() {
     setDiaryEntries((prev) => prev.filter((entry) => entry.id !== id));
   };
 
-  const handleAddPantryItem = (item: Omit<PantryItem, 'id'>) => {
-    setPantryItems((prev) => [{ ...item, id: Date.now() }, ...prev]);
-  };
-
-  const handleTogglePantryStock = (id: number) => {
+  const handleSavePantryItem = (item: PantryItem) => {
     setPantryItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, inStock: !item.inStock } : item,
-      ),
+      prev.some((entry) => entry.id === item.id)
+        ? prev.map((entry) => entry.id === item.id ? item : entry)
+        : [item, ...prev],
     );
   };
 
@@ -90,6 +88,7 @@ function App() {
     setProfile(DEFAULT_PROFILE);
   };
 
+  const storageError = recipesError || likedIdsError || diaryEntriesError || pantryItemsError || profileError;
   const sharedCount = recipes.filter((r) => r.isUserCreated).length;
 
   return (
@@ -102,6 +101,11 @@ function App() {
       />
 
       <main className="app-main">
+        {storageError && (
+          <p role="alert" className="page-container form-error">
+            Browser storage failed. Some changes may be lost when you reload.
+          </p>
+        )}
         {activeTab === 'discover' && (
           <Discover
             recipes={recipes}
@@ -134,8 +138,7 @@ function App() {
         {activeTab === 'pantry' && (
           <PantryPage
             items={pantryItems}
-            onAddItem={handleAddPantryItem}
-            onToggleStock={handleTogglePantryStock}
+            onSaveItem={handleSavePantryItem}
             onDeleteItem={handleDeletePantryItem}
           />
         )}
