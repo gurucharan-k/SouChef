@@ -5,7 +5,8 @@ import type { Recipe } from '../data/recipes';
 interface RecipeModalProps {
   recipe: Recipe | null;
   isLiked: boolean;
-  onToggleLike: (id: number) => void;
+  isSaved: boolean;
+  onToggleSave: (id: number) => void;
   onClose: () => void;
 }
 
@@ -13,7 +14,8 @@ interface RecipeModalProps {
 export function RecipeModal({
   recipe,
   isLiked,
-  onToggleLike,
+  isSaved,
+  onToggleSave,
   onClose,
 }: RecipeModalProps) {
   const [servings, setServings] = useState(recipe?.servings ?? 2);
@@ -76,10 +78,11 @@ export function RecipeModal({
           <div className="modal-header-actions">
             <button
               type="button"
-              className={`modal-action-pill${isLiked ? ' is-active' : ''}`}
-              onClick={() => onToggleLike(recipe.id)}
+              className={`modal-action-pill${isSaved ? ' is-active' : ''}`}
+              aria-pressed={isSaved}
+              onClick={() => onToggleSave(recipe.id)}
             >
-              {isLiked ? 'Saved' : 'Save'}
+              {isSaved ? 'Saved' : 'Save'}
             </button>
             <button type="button" className="modal-close" onClick={onClose}>
               Close

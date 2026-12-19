@@ -22,10 +22,19 @@ import ProfilePage from './pages/ProfilePage';
 import RecipesPage from './pages/RecipesPage';
 import './styles/base.css';
 
+function toggleId(ids: number[], id: number) {
+  return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('discover');
   const [recipes, setRecipes, recipesError] = useLocalStorage<Recipe[]>('souchef_recipes_v1', DEFAULT_RECIPES);
   const [likedIds, setLikedIds, likedIdsError] = useLocalStorage<number[]>('souchef_likes_v1', []);
+  // The original heart also saved dishes. Copy those IDs only on first use.
+  const [savedIds, setSavedIds, savedIdsError] = useLocalStorage<number[]>(
+    'souchef_bookmarks_v1',
+    likedIds,
+  );
   const [diaryEntries, setDiaryEntries, diaryEntriesError] = useLocalStorage<DiaryEntry[]>(
     'souchef_diary_v1',
     DEFAULT_DIARY_ENTRIES,
@@ -44,9 +53,11 @@ function App() {
   const [isShareOpen, setIsShareOpen] = useState(false);
 
   const handleToggleLike = (id: number) => {
-    setLikedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+    setLikedIds((prev) => toggleId(prev, id));
+  };
+
+  const handleToggleSave = (id: number) => {
+    setSavedIds((prev) => toggleId(prev, id));
   };
 
   const handleAddRecipe = (newRecipe: Omit<Recipe, 'id' | 'likes' | 'isUserCreated'>) => {
@@ -83,19 +94,21 @@ function App() {
   const handleResetDemoData = () => {
     setRecipes(DEFAULT_RECIPES);
     setLikedIds([]);
+    setSavedIds([]);
     setDiaryEntries(DEFAULT_DIARY_ENTRIES);
     setPantryItems(DEFAULT_PANTRY_ITEMS);
     setProfile(DEFAULT_PROFILE);
   };
 
-  const storageError = recipesError || likedIdsError || diaryEntriesError || pantryItemsError || profileError;
+  const storageError =
+    recipesError || likedIdsError || savedIdsError || diaryEntriesError || pantryItemsError || profileError;
   const sharedCount = recipes.filter((r) => r.isUserCreated).length;
 
   return (
     <div className="app-shell">
       <Header
         activeTab={activeTab}
-        savedCount={likedIds.length}
+        savedCount={savedIds.length}
         onSelectTab={setActiveTab}
         onOpenShareModal={() => setIsShareOpen(true)}
       />
@@ -118,6 +131,7 @@ function App() {
 
         {activeTab === 'recipes' && (
           <RecipesPage
+            savedIds={savedIds}
             recipes={recipes}
             likedIds={likedIds}
             onToggleLike={handleToggleLike}
@@ -146,7 +160,7 @@ function App() {
         {activeTab === 'profile' && (
           <ProfilePage
             profile={profile}
-            savedCount={likedIds.length}
+            savedCount={savedIds.length}
             sharedCount={sharedCount}
             diaryCount={diaryEntries.length}
             pantryCount={pantryItems.length}
@@ -163,7 +177,8 @@ function App() {
           key={selectedRecipe.id}
           recipe={selectedRecipe}
           isLiked={likedIds.includes(selectedRecipe.id)}
-          onToggleLike={handleToggleLike}
+          isSaved={savedIds.includes(selectedRecipe.id)}
+          onToggleSave={handleToggleSave}
           onClose={() => setSelectedRecipe(null)}
         />
       )}

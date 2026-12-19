@@ -5,16 +5,18 @@ import type { Recipe } from '../data/recipes';
 interface RecipesPageProps {
   recipes: Recipe[];
   likedIds: number[];
+  savedIds: number[];
   onToggleLike: (id: number) => void;
   onOpenRecipe: (recipe: Recipe) => void;
   onBackToDiscover: () => void;
   onOpenShareModal: () => void;
 }
 
-/** Collection page for saved recipes and user-published dishes. */
+/** Collection page for saved recipes and local dishes. */
 export default function RecipesPage({
   recipes,
   likedIds,
+  savedIds,
   onToggleLike,
   onOpenRecipe,
   onBackToDiscover,
@@ -23,7 +25,8 @@ export default function RecipesPage({
   const [view, setView] = useState<'saved' | 'shared'>('saved');
 
   const likedSet = new Set(likedIds);
-  const savedRecipes = recipes.filter((r) => likedSet.has(r.id));
+  const savedSet = new Set(savedIds);
+  const savedRecipes = recipes.filter((r) => savedSet.has(r.id));
   const sharedRecipes = recipes.filter((r) => r.isUserCreated);
   const visible = view === 'saved' ? savedRecipes : sharedRecipes;
 
@@ -34,11 +37,11 @@ export default function RecipesPage({
           <div className="intro">
             <h1 className="page-title">Recipes</h1>
             <p className="page-subtitle">
-              Your saved favorites and dishes shared from your kitchen.
+              Your saved favorites and recipes from your kitchen.
             </p>
           </div>
           <button type="button" className="mobile-share-button" onClick={onOpenShareModal}>
-            + Share
+            + Add
           </button>
         </div>
 
@@ -55,7 +58,7 @@ export default function RecipesPage({
             className={`category-pill${view === 'shared' ? ' is-active' : ''}`}
             onClick={() => setView('shared')}
           >
-            Shared by you ({sharedRecipes.length})
+            Added by you ({sharedRecipes.length})
           </button>
         </div>
       </section>
@@ -76,19 +79,19 @@ export default function RecipesPage({
         ) : (
           <div className="empty-state">
             <h3 className="empty-state-title">
-              {view === 'saved' ? 'No saved recipes yet' : 'No shared recipes yet'}
+              {view === 'saved' ? 'No saved recipes yet' : 'No recipes added yet'}
             </h3>
             <p className="empty-state-body">
               {view === 'saved'
-                ? 'Tap the heart on any dish in Discover to save it here.'
-                : 'Publish a dish from your kitchen to see it in your collection.'}
+                ? 'Open a dish in Discover and select Save to keep it here.'
+                : 'Add your first recipe to see it here.'}
             </p>
             <button
               type="button"
               className="reset-button"
               onClick={view === 'saved' ? onBackToDiscover : onOpenShareModal}
             >
-              {view === 'saved' ? 'Browse Discover' : '+ Share a recipe'}
+              {view === 'saved' ? 'Browse Discover' : '+ Add a recipe'}
             </button>
           </div>
         )}
