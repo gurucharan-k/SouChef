@@ -31,7 +31,8 @@ export default function Discover({
   const likedSet = useMemo(() => new Set(likedIds), [likedIds]);
 
   const filteredRecipes = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+    const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+    const normalized = normalize(query);
     const list = recipes.filter((recipe) => {
       const matchesCategory =
         activeCategory === 'All' || recipe.category === activeCategory;
@@ -42,10 +43,10 @@ export default function Discover({
         return true;
       }
       return (
-        recipe.title.toLowerCase().includes(normalized) ||
-        recipe.author.toLowerCase().includes(normalized) ||
-        recipe.summary.toLowerCase().includes(normalized) ||
-        recipe.ingredients.some((ing) => ing.name.toLowerCase().includes(normalized))
+        normalize(recipe.title).includes(normalized) ||
+        normalize(recipe.author).includes(normalized) ||
+        normalize(recipe.summary).includes(normalized) ||
+        recipe.ingredients.some((ing) => normalize(ing.name).includes(normalized))
       );
     });
 
@@ -81,7 +82,7 @@ export default function Discover({
             className="mobile-share-button"
             onClick={onOpenShareModal}
           >
-            + Share
+            + Add
           </button>
         </div>
 
@@ -117,10 +118,10 @@ export default function Discover({
         </div>
       </section>
 
-      <section className="recipes-section" aria-label="From the community">
+      <section className="recipes-section" aria-label="Discover recipes">
         <div className="section-heading">
           <div className="section-heading-left">
-            <h2 className="section-title">FROM THE COMMUNITY</h2>
+            <h2 className="section-title">RECIPES</h2>
             {filteredRecipes.length !== recipes.length && (
               <span className="section-meta">
                 ({filteredRecipes.length} of {recipes.length})
@@ -136,9 +137,9 @@ export default function Discover({
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="Sort recipes"
             >
-              <option value="featured">Public · Featured</option>
-              <option value="quickest">Public · Quickest</option>
-              <option value="popular">Public · Most liked</option>
+              <option value="featured">Featured</option>
+              <option value="quickest">Quickest</option>
+              <option value="popular">Most liked</option>
             </select>
           </label>
         </div>

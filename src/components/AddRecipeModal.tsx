@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MAX_SERVINGS, parseIngredient } from '../data/ingredients';
 import type { Recipe, RecipeCategory } from '../data/recipes';
 
 interface AddRecipeModalProps {
@@ -8,7 +9,6 @@ interface AddRecipeModalProps {
   onAddRecipe: (recipe: Omit<Recipe, 'id' | 'likes' | 'isUserCreated'>) => void;
 }
 
-/** Modal allowing home cooks to publish a new recipe into the dynamic community feed. */
 export function AddRecipeModal({
   isOpen,
   defaultAuthor,
@@ -52,26 +52,21 @@ export function AddRecipeModal({
       return;
     }
 
-    const parsedIngredients = ingredientsText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const match = /^(\d+(?:\.\d+)?)\s+([a-zA-Z]+)?\s*(.+)$/.exec(line);
-        if (match) {
-          return {
-            amount: Number(match[1]),
-            unit: match[2] || undefined,
-            name: match[3].trim(),
-          };
-        }
-        return { name: line };
-      });
-
-    const parsedSteps = stepsText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
+    const lines = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
+    const parsedIngredients = [];
+    for (const line of lines(ingredientsText)) {
+      const ingredient = parseIngredient(line);
+      if (!ingredient) {
+        setError(`Check the amount and ingredient name in “${line}”.`);
+        return;
+      }
+      parsedIngredients.push(ingredient);
+    }
+    const parsedSteps = lines(stepsText);
+    if (!parsedIngredients.length || !parsedSteps.length) {
+      setError('Add at least one ingredient and one cooking step.');
+      return;
+    }
 
     onAddRecipe({
       title: cleanTitle,
@@ -79,15 +74,9 @@ export function AddRecipeModal({
       category,
       prepTimeMinutes: Math.max(1, Number(prepTimeMinutes) || 20),
       servings: Math.max(1, Number(servings) || 2),
-      summary: summary.trim() || 'Shared from your home kitchen.',
-      ingredients:
-        parsedIngredients.length > 0
-          ? parsedIngredients
-          : [{ name: 'Seasonal ingredients to taste' }],
-      steps:
-        parsedSteps.length > 0
-          ? parsedSteps
-          : ['Prepare ingredients and cook to taste.'],
+      summary: summary.trim(),
+      ingredients: parsedIngredients,
+      steps: parsedSteps,
     });
 
     setTitle('');
@@ -109,9 +98,9 @@ export function AddRecipeModal({
         <div className="modal-header">
           <div>
             <h2 id="add-recipe-title" className="modal-title">
-              Share a recipe
+              Add a recipe
             </h2>
-            <p className="modal-meta">Publish to the community Discover feed</p>
+            <p className="modal-meta">Saved in this browser only.</p>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>
             Cancel
@@ -119,7 +108,7 @@ export function AddRecipeModal({
         </div>
 
         <form className="editor-form" onSubmit={handleSubmit}>
-          {error && <p className="form-error">{error}</p>}
+          {error && <p role="alert" className="form-error">{error}</p>}
 
           <div className="form-row-grid">
             <label className="form-field">
@@ -161,6 +150,7 @@ export function AddRecipeModal({
               <span>Prep (min)</span>
               <input
                 type="number"
+                required
                 min={1}
                 max={480}
                 value={prepTimeMinutes}
@@ -172,8 +162,9 @@ export function AddRecipeModal({
               <span>Servings</span>
               <input
                 type="number"
+                required
                 min={1}
-                max={24}
+                max={MAX_SERVINGS}
                 value={servings}
                 onChange={(e) => setServings(Number(e.target.value))}
               />
@@ -194,9 +185,10 @@ export function AddRecipeModal({
             <span>Ingredients (one per line)</span>
             <textarea
               rows={3}
+              required
               value={ingredientsText}
               onChange={(e) => setIngredientsText(e.target.value)}
-              placeholder={'250 g spaghetti\n2 tbsp olive oil\nHandful of fresh basil'}
+              placeholder={'250 g spaghetti\n1/2 cup olive oil\n2 eggs'}
             />
           </label>
 
@@ -204,6 +196,7 @@ export function AddRecipeModal({
             <span>Steps (one per line)</span>
             <textarea
               rows={3}
+              required
               value={stepsText}
               onChange={(e) => setStepsText(e.target.value)}
               placeholder={'Boil salted water.\nToss pasta with olive oil and basil.'}
@@ -212,7 +205,7 @@ export function AddRecipeModal({
 
           <div className="form-actions">
             <button type="submit" className="primary-btn">
-              Publish recipe
+              Add recipe
             </button>
           </div>
         </form>

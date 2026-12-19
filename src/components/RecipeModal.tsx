@@ -1,27 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { IngredientItem, Recipe } from '../data/recipes';
+import { formatIngredient, MAX_SERVINGS } from '../data/ingredients';
+import type { Recipe } from '../data/recipes';
 
 interface RecipeModalProps {
   recipe: Recipe | null;
   isLiked: boolean;
   onToggleLike: (id: number) => void;
   onClose: () => void;
-}
-
-function formatScaledAmount(amount: number, ratio: number): string {
-  const scaled = amount * ratio;
-  const rounded = Math.round(scaled * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(/\.0$/, '');
-}
-
-function formatIngredient(item: IngredientItem, ratio: number): string {
-  if (item.amount === undefined) {
-    return item.name;
-  }
-  const scaledAmount = formatScaledAmount(item.amount, ratio);
-  return item.unit
-    ? `${scaledAmount} ${item.unit} ${item.name}`
-    : `${scaledAmount} ${item.name}`;
 }
 
 /** Interactive recipe detail modal with serving scaler and checkable ingredients/steps. */
@@ -102,7 +87,7 @@ export function RecipeModal({
           </div>
         </div>
 
-        <p className="modal-summary">{recipe.summary}</p>
+        {recipe.summary && <p className="modal-summary">{recipe.summary}</p>}
 
         <div className="servings-bar">
           <span className="modal-subheading">Servings</span>
@@ -111,6 +96,7 @@ export function RecipeModal({
               type="button"
               className="stepper-btn"
               aria-label="Decrease servings"
+              disabled={servings <= 1}
               onClick={() => setServings((s) => Math.max(1, s - 1))}
             >
               −
@@ -120,7 +106,8 @@ export function RecipeModal({
               type="button"
               className="stepper-btn"
               aria-label="Increase servings"
-              onClick={() => setServings((s) => Math.min(12, s + 1))}
+              disabled={servings >= MAX_SERVINGS}
+              onClick={() => setServings((s) => Math.min(MAX_SERVINGS, s + 1))}
             >
               +
             </button>

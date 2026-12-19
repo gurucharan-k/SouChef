@@ -59,7 +59,7 @@ export function Header({
             className="share-recipe-button"
             onClick={onOpenShareModal}
           >
-            + Share recipe
+            + Add recipe
           </button>
 
           <button
