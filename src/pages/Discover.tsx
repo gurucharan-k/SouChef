@@ -75,7 +75,13 @@ export default function Discover({
         <div className="intro-row">
           <div className="intro">
             <h1 className="page-title">Discover</h1>
-            <p className="page-subtitle">Good food, shared by home cooks.</p>
+            <p className="page-subtitle">What’s cooking today?{' '}
+              {filteredRecipes.length > 0 && (
+                <button className="surprise" type="button" onClick={() => {
+                  const index = Math.floor(Math.random() * filteredRecipes.length);
+                  onOpenRecipe(filteredRecipes[index]);
+                }}>Surprise me</button>
+              )}</p>
           </div>
           <button
             type="button"
@@ -121,7 +127,7 @@ export default function Discover({
       <section className="recipes-section" aria-label="Discover recipes">
         <div className="section-heading">
           <div className="section-heading-left">
-            <h2 className="section-title">RECIPES</h2>
+            <h2 className="section-title">ON THE MENU</h2>
             {filteredRecipes.length !== recipes.length && (
               <span className="section-meta">
                 ({filteredRecipes.length} of {recipes.length})

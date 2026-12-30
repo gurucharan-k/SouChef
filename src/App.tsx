@@ -21,6 +21,7 @@ import PantryPage from './pages/PantryPage';
 import ProfilePage from './pages/ProfilePage';
 import RecipesPage from './pages/RecipesPage';
 import './styles/base.css';
+import './styles/kitchen.css';
 
 function toggleId(ids: number[], id: number) {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
@@ -180,6 +181,10 @@ function App() {
           isLiked={likedIds.includes(selectedRecipe.id)}
           isSaved={savedIds.includes(selectedRecipe.id)}
           onToggleSave={handleToggleSave}
+          onToggleLike={handleToggleLike}
+          pantry={pantryItems}
+          history={diaryEntries.filter((entry) => entry.recipeId === selectedRecipe.id)}
+          onLog={handleAddDiaryEntry}
           onClose={() => setSelectedRecipe(null)}
         />
       )}

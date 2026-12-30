@@ -23,6 +23,7 @@ export interface Recipe {
 export interface DiaryEntry {
   id: number;
   dish: string;
+  recipeId?: number;
   date: string;
   rating: number;
   notes: string;

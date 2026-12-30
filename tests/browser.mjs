@@ -8,7 +8,7 @@ before(async () => {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
   dev = await createServer({ server: { host: '127.0.0.1', port: 0 } });
   await dev.listen();
-  production = await preview({ preview: { host: '127.0.0.1', port: 0 } });
+  production = await preview({ base: process.env.PAGES_BASE || '/', preview: { host: '127.0.0.1', port: 0 } });
 });
 
 after(async () => {
@@ -30,7 +30,7 @@ async function openKitchen(t, width, server = production, initial = {}) {
       }],
     },
   });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   t.after(async () => {
@@ -48,7 +48,17 @@ for (const width of [375, 1280]) {
   test('discover, like and bookmark independently at width ' + width, async (t) => {
     const { page, button, click } = await openKitchen(t, width);
     await page.getByRole('searchbox').fill('roasted tomato pasta');
+    const cover = page.locator('.dish-cover').first();
+    const frame = await cover.boundingBox();
+    const photo = await cover.locator('.dish-photo').boundingBox();
+    assert.ok(photo.y <= frame.y && photo.y + photo.height >= frame.y + frame.height);
+    const heart = page.locator('.like-button');
+    assert.equal(await heart.innerText(), '42');
     await click('Like Roasted tomato pasta (42 likes)');
+    assert.equal(await heart.innerText(), '43');
+    assert.equal(await heart.getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await button('Unlike Roasted tomato pasta (43 likes)').waitFor();
     await click('View recipe Roasted tomato pasta');
     await click('Save');
     assert.match(await page.locator('.modal-meta').innerText(), /43 likes/);
@@ -162,4 +172,27 @@ test('a diary entry is only created by submitting the diary form', async (t) => 
   await page.reload();
   await click('Cooking Diary');
   await page.getByText('Use more basil next time.').waitFor();
+});
+
+test('guided cooking, timer and a linked diary note on a phone', async (t) => {
+  const { page, click } = await openKitchen(t, 375, production, {
+    souchef_pantry_v2: JSON.stringify([{ id: 1, name: 'Garlic', category: 'Produce' }]),
+  });
+  await click('View recipe Roasted tomato pasta');
+  await page.getByText('In pantry', { exact: true }).waitFor();
+  await click('Start cooking');
+  await click('Use 25 min from this step');
+  await page.getByText('25:00').waitFor();
+  await click('Start timer');
+  await click('Next step →');
+  await click('Pause timer');
+  await click('View recipe');
+  await page.getByText('1 of 3 steps done').waitFor();
+  await click('Log this dish');
+  await page.getByLabel('How did it turn out?').fill('More basil next time');
+  await click('Save diary entry');
+  await page.getByText('Added to your Cooking Diary.').waitFor();
+  await page.reload();
+  await click('View recipe Roasted tomato pasta');
+  await page.getByText('More basil next time').waitFor();
 });

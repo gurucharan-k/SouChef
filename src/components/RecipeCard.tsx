@@ -1,5 +1,5 @@
-import heartIcon from '../assets/icons/heart.svg';
-import imageIcon from '../assets/icons/image.svg';
+import { DishCover } from './DishCover';
+import { LikeButton } from './LikeButton';
 import type { Recipe } from '../data/recipes';
 
 interface RecipeCardProps {
@@ -9,7 +9,6 @@ interface RecipeCardProps {
   onOpenRecipe: (recipe: Recipe) => void;
 }
 
-/** Community recipe card with editorial image placeholder, serif title, author, and like button. */
 export default function RecipeCard({
   recipe,
   isLiked,
@@ -17,7 +16,6 @@ export default function RecipeCard({
   onOpenRecipe,
 }: RecipeCardProps) {
   const readableTitle = recipe.title.replace(/\n/g, ' ');
-  const displayLikes = recipe.likes + (isLiked ? 1 : 0);
 
   return (
     <article className="recipe-card">
@@ -27,35 +25,14 @@ export default function RecipeCard({
         onClick={() => onOpenRecipe(recipe)}
         aria-label={`View recipe ${readableTitle}`}
       >
-        <div className="recipe-image-placeholder">
-          <img src={imageIcon} alt="" width={28} height={28} />
-          <span className="recipe-image-label">Recipe photo</span>
-        </div>
-        <h3 className="recipe-title">{recipe.title}</h3>
+        <DishCover recipe={recipe} />
+        <span className="dish-meta">{recipe.category} · {recipe.prepTimeMinutes} min</span>
+        <h3 className="recipe-title">{readableTitle}</h3>
       </button>
 
       <div className="recipe-footer">
         <span className="recipe-author">{recipe.author}</span>
-        <button
-          type="button"
-          className={`like-button${isLiked ? ' is-liked' : ''}`}
-          aria-pressed={isLiked}
-          aria-label={
-            isLiked
-              ? `Unlike ${readableTitle} (${displayLikes} likes)`
-              : `Like ${readableTitle} (${displayLikes} likes)`
-          }
-          title={`${displayLikes} likes`}
-          onClick={() => onToggleLike(recipe.id)}
-        >
-          <img
-            src={heartIcon}
-            alt=""
-            width={16}
-            height={16}
-            className="like-icon"
-          />
-        </button>
+        <LikeButton recipe={recipe} liked={isLiked} onToggle={onToggleLike} />
       </div>
     </article>
   );
