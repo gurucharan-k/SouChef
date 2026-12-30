@@ -1,63 +1,78 @@
-# SouChef
+<h1 align="center">SouChef</h1>
 
-[Open the live menu](https://gurucharan-k.github.io/SouChef/)
+<p align="center">
+  A cooking companion that remembers what you changed last time.
+</p>
 
-A cooking companion for home cooks built with React, TypeScript, Vite and plain CSS.
+<p align="center">
+  <a href="https://github.com/gurucharan-k/SouChef/releases/download/kitchen-preview/SouChef.html"><strong>Download the demo</strong></a>
+  &nbsp; · &nbsp; <a href="#cook-a-dish">Walkthrough</a>
+  &nbsp; · &nbsp; <a href="#run-locally">Quick start</a>
+  &nbsp; · &nbsp; <a href="docs/how-it-works.md">How it works</a>
+  &nbsp; · &nbsp; <a href="https://github.com/gurucharan-k/SouChef/issues">Issues</a>
+</p>
 
-## What works today
+![SouChef’s Discover menu with roasted tomato pasta, garden salad, pancakes and mushroom soup](docs/images/discover.jpg)
 
-- Discover sample dishes and recipes you add on this device. Search by title, ingredient or cook, filter by meal and sort by time or likes.
-- Select the heart to like a dish. Open a recipe and select **Save** to bookmark it under **Recipes**. These actions are independent.
-- Add a recipe with a title, at least one ingredient and at least one step. Enter one item per line. Examples include `2 eggs`, `1/2 cup flour`, `250 g rice` and `salt to taste`.
-- Scale a recipe from 1 to 24 servings. Check ingredients and steps while the recipe is open. Free-text notes stay unchanged.
-- Manually log a dish, date, rating and notes in the Cooking Diary. Checking off steps never creates an entry.
-- Add, edit and remove pantry ingredients. An expiry date is optional. **Expiring soon** includes today and the next three local calendar days. **Expired** means earlier than today.
-- Edit the cook profile and see activity counts.
+The recipe tells you how much garlic to use. Your diary tells you whether you liked it that way. SouChef brings the two together, from checking the pantry to leaving a note for the next time you cook.
+
+**Try it without installing anything.** Download [SouChef.html](https://github.com/gurucharan-k/SouChef/releases/download/kitchen-preview/SouChef.html) and open it in a desktop browser. The [preview release](https://github.com/gurucharan-k/SouChef/releases/tag/kitchen-preview) includes eight sample recipes and works offline.
+
+## Cook a dish
+
+| 1. Check the pantry | 2. Follow a step | 3. Remember the result |
+| :---: | :---: | :---: |
+| ![Recipe scaled to four servings with pantry matches](docs/images/recipe.jpg) | ![Guided cooking with a 25-minute timer](docs/images/cooking.jpg) | ![Reopened recipe with a note about basil and pasta water](docs/images/last-cooked.jpg) |
+
+1. Add **garlic** and **cherry tomatoes** in **Pantry**. Open **Roasted tomato pasta** from **Discover**. Change two servings to four and watch the pasta go from 250 g to 500 g.
+2. Select **Start cooking**, then **Use 25 min from this step** and **Start timer**. Keep the recipe open while the timer runs.
+3. Select **View recipe**, scroll to **Log this dish** and save a rating and note. Reopen the recipe to see **Last cooked**. Finishing the steps alone never logs a meal.
+
+## Explore the kitchen
+
+| In the app | What you can do |
+| --- | --- |
+| Discover | Search by dish, cook or ingredient. Filter by meal and use **Surprise me** to pick from the results. |
+| Recipes | Save a dish for later or tap the heart to like it. Add your own recipes with one ingredient or instruction per line. |
+| Cooking Diary | Record a dish you made from scratch or link an entry to a recipe. Keep the date, rating and notes together. |
+| Pantry | Track ingredients and optional expiry dates. **Expiring soon** covers today and the next three days. Check quantities yourself. |
+
+**Where your data lives.** This is a browser-local preview. Recipes, likes, bookmarks, diary entries, pantry items and your profile stay in this browser. There are no accounts or cloud backups. Clearing site data can erase changes. A downloaded file and a hosted copy have separate storage.
 
 ## Run locally
 
-Use Node.js 24 and npm for the tested setup. Run these commands from the repository root.
+Use Node.js 24, npm and Git. No API keys or database setup are required.
 
 ```sh
+git clone https://github.com/gurucharan-k/SouChef.git
+cd SouChef
 npm ci
 npm run dev
 ```
 
 Open the local URL printed by Vite.
 
-## Verify changes
+## Development
 
-```sh
-npm test
-npm run lint
-npm run build
-npm run test:browser
-```
+SouChef uses **React 19**, **TypeScript**, **Vite** and plain CSS. [Follow a diary entry through the code](docs/how-it-works.md) to see how recipe IDs, React state and browser storage fit together.
 
-The unit tests use Node's built-in test runner and TypeScript support. The browser tests use Playwright Core with an installed Chrome browser. To use Edge, set `BROWSER_CHANNEL` to `msedge` first. Build before the browser tests so they exercise the latest production bundle. The tests launch temporary local servers and isolated browser sessions. They cover mobile and desktop layouts, persistence, migration, validation, manual diary logging and the development reset.
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run ingredient, serving and pantry tests with Node’s test runner. |
+| `npm run lint` | Check the code with Oxlint. |
+| `npm run build` | Type-check and generate the production site in `dist/`. |
+| `npm run test:browser` | Run Playwright checks at phone and desktop widths after building. Requires Chrome or Edge. |
+| `npm run preview` | Serve the production build locally. |
+| `node scripts/build-demo.mjs` | Package the app and sample images in one file at `dist/SouChef.html`. |
 
-Use `npm run preview` to inspect the built app locally.
+See the [contribution guide](CONTRIBUTING.md) for browser setup and the [release workflow](.github/workflows/pages.yml) for the checks that run before GitHub Pages deployment.
 
-## How data flows
+## What's next
 
-`src/App.tsx` holds shared state. A page sends changes back to App through a callback. For example, the pantry form submits an ingredient, App updates its list and `src/hooks/useLocalStorage.ts` writes that list to browser storage. React renders the new list and the profile count from the same state.
+The next milestone is to let two people open the same public recipe while keeping their pantry items and personal notes separate. That means adding accounts, recipe ownership and database rules for each diary entry’s visibility.
 
-The app currently stores data only in this browser for this site. A different device, browser or site address has separate data. Clearing site data can erase your changes. There are no accounts, cloud backups, public publishing or enforced diary privacy yet. Sample recipes and initial diary entries are demo content.
+[Report a bug](https://github.com/gurucharan-k/SouChef/issues/new?template=bug_report.md) · [Suggest a feature](https://github.com/gurucharan-k/SouChef/issues/new?template=feature_request.md) · [View releases](https://github.com/gurucharan-k/SouChef/releases)
 
-### Existing browser data
+---
 
-- The first load without a bookmark list copies the original heart IDs to bookmarks. Later likes and saves are independent.
-- The first load without `souchef_pantry_v2` imports on-hand ingredients from `souchef_pantry_v1`. The original records remain untouched. Items previously marked for restocking stay in that backup. New pantry records contain no quantities or stock status.
-- **Reset sample data** appears only during development. Confirming resets the active local data for that site, including your own entries. Only use it with test data.
-
-## Cooking from the menu
-
-- Choose **Surprise me** for a random dish from the current search and filters.
-- Open a recipe to see possible pantry matches. The app checks ingredient names, skips expired items and leaves quantities for you to verify.
-- **Start cooking** shows a single step and a visual countdown. Keep the recipe open while using it. The timer and cooking progress reset when you close it.
-- **Log this dish** saves a dated note to the diary only when you confirm. That recipe shows your most recent linked note next time.
-- The eight sample covers use generated food imagery bundled with the site. Your own recipes get a typographic cover.
-
-## Publishing
-
-The GitHub Pages workflow runs lint, unit tests, the Vite build and isolated Chrome tests when changes reach main. The verified build is published under /SouChef/. The public demo uses browser-local data, so a like on one device does not change another visitor's count.
+Built by [Gurucharan](https://github.com/gurucharan-k). The sample dishes use generated food imagery. Screenshots show the running app with example data.
