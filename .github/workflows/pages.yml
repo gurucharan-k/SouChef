@@ -8,12 +8,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,7 +35,7 @@ jobs:
 
   deploy:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       pages: write
       id-token: write
